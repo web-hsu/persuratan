@@ -26,7 +26,7 @@
   var FUNGSI_CACHE = {
     getAllSurat: 1, getDashboardStats: 1, getSuratMenungguPersetujuan: 1, getSuratSelesai: 1,
     getLaporanHarian: 1, getMasterSKPD: 1, getJenisSuratList: 1,
-    getTrackingByNoRegistrasi: 1, getTrackingPublik: 1
+    getTrackingByNoRegistrasi: 1, getTrackingPublik: 1, getKalenderPimpinan: 1
   };
   var AWALAN_CACHE = 'sparta_swr:';
   var UMUR_MAKS_CACHE_MS = 6 * 60 * 60 * 1000;

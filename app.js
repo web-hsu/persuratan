@@ -1,4 +1,4 @@
-console.info('[SPARTA] app.js versi 20261117 termuat');
+console.info('[SPARTA] app.js versi 20261210 termuat');
 /* ============================================================
    *  CLIENT-SIDE LOGIC
    * ============================================================ */
@@ -9,6 +9,7 @@ console.info('[SPARTA] app.js versi 20261117 termuat');
   // Tab yang tersedia untuk masing-masing role
   const MENU_STANDAR = [
     {p:'dashboard', label:'📊 Dashboard'},
+    {p:'kalender', label:'📅 Kalender Pimpinan'},
     {p:'registrasi', label:'📝 Registrasi Surat'},
     {p:'disposisi', label:'✅ Menunggu Persetujuan'},
     {p:'semuasurat', label:'📋 Daftar Surat Masuk'},
@@ -181,6 +182,7 @@ console.info('[SPARTA] app.js versi 20261117 termuat');
       sessionStorage.removeItem(SESSION_KEY);
     }
     CURRENT_USER = null;
+    resetKalender();
     document.getElementById('appPage').style.display = 'none';
     document.getElementById('landingPage').style.display = 'block';
   }
@@ -282,6 +284,7 @@ console.info('[SPARTA] app.js versi 20261117 termuat');
         if (!tabEl.classList.contains('has-sub')) tutupSidebarMobile(); // dropdown tetap terbuka agar sub-menu bisa dipilih
 
         if (tabEl.dataset.page === 'dashboard') loadDashboard();
+        if (tabEl.dataset.page === 'kalender') loadKalender();
         if (tabEl.dataset.page === 'disposisi') { loadKotakMasukSaya(); setTimeout(sesuaikanTinggiKotakMasuk, 50); }
         if (tabEl.dataset.page === 'semuasurat') loadDaftarSuratMasuk();
         if (tabEl.dataset.page === 'suratselesai') loadSuratSelesai();
@@ -2857,3 +2860,267 @@ console.info('[SPARTA] app.js versi 20261117 termuat');
       showToast('Gagal mengunduh file: ' + err.message, 'error');
     }
   }
+
+  /* ============================================================
+   *  KALENDER PIMPINAN (Tugas Luar)
+   * ============================================================ */
+
+  const KAL_WARNA = ['#7a1f24', '#9c6b12', '#1c4570', '#1c6b46', '#0f7c86', '#6a3d8f', '#a8456b', '#4a5a2a', '#8a4b1f', '#34495e'];
+  const KAL_SINGKATAN = { 'Bupati': 'BP', 'Wakil Bupati': 'WB', 'Sekda': 'SD', 'Asisten': 'AS', 'Staf Ahli': 'SA' };
+  const KAL_HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+  let KAL_DATA = null;     // { hariIni, pimpinan: [{username, nama, role, tanggal[], label, singkat, warna}] }
+  let KAL_BULAN = null;    // { y, m } bulan yang tampil (m: 0-11)
+  let KAL_FILTER = '';     // username, '' = semua
+  let KAL_EDIT = null;     // { username, y, m, ubah: {tanggal: true|false}, menyimpan }
+
+  function resetKalender() {
+    KAL_DATA = null; KAL_BULAN = null; KAL_FILTER = ''; KAL_EDIT = null;
+    const o = document.getElementById('kalModalOverlay');
+    if (o) o.classList.remove('show');
+  }
+
+  function kalIso(y, m, d) { return y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + d).slice(-2); }
+  function kalGeser(o, n) { const d = new Date(o.y, o.m + n, 1); return { y: d.getFullYear(), m: d.getMonth() }; }
+  function kalJudulBulan(o) { return NAMA_BULAN_ID[o.m] + ' ' + o.y; }
+  // Sel kosong sebelum tanggal 1 (minggu dimulai hari Senin)
+  function kalSelAwal(o) { return (new Date(o.y, o.m, 1).getDay() + 6) % 7; }
+  function kalJumlahHari(o) { return new Date(o.y, o.m + 1, 0).getDate(); }
+
+  // Tanggal terakhir dari rangkaian hari berurutan yang dimulai dari "mulai"
+  function kalSampai(daftar, mulai) {
+    let akhir = mulai;
+    for (;;) {
+      const p = akhir.split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1, p[2] + 1);
+      const besok = kalIso(d.getFullYear(), d.getMonth(), d.getDate());
+      if (daftar.indexOf(besok) === -1) return akhir;
+      akhir = besok;
+    }
+  }
+
+  function kalSiapkan(data) {
+    const jumlah = {}, urut = {};
+    data.pimpinan.forEach(function (p) { jumlah[p.role] = (jumlah[p.role] || 0) + 1; });
+    data.pimpinan.forEach(function (p, i) {
+      urut[p.role] = (urut[p.role] || 0) + 1;
+      const kembar = jumlah[p.role] > 1; // mis. beberapa Asisten -> tampilkan nama akun
+      p.label = kembar ? p.nama : p.role;
+      p.singkat = (KAL_SINGKATAN[p.role] || p.role.slice(0, 2).toUpperCase());
+      if (kembar) p.singkat = p.singkat.charAt(0) + urut[p.role];
+      p.warna = KAL_WARNA[i % KAL_WARNA.length];
+    });
+    return data;
+  }
+
+  // Akun yang boleh diisi oleh user yang sedang login
+  function kalBisaDiisi() {
+    if (!KAL_DATA || !CURRENT_USER) return [];
+    if (CURRENT_USER.role === 'Admin TU') return KAL_DATA.pimpinan;
+    const saya = String(CURRENT_USER.username).toLowerCase();
+    return KAL_DATA.pimpinan.filter(function (p) { return p.username.toLowerCase() === saya; });
+  }
+
+  function loadKalender() {
+    if (!CURRENT_USER) return;
+    if (!KAL_DATA) document.getElementById('kalHariIni').innerHTML = '<div class="empty-state">Memuat data...</div>';
+    google.script.run
+      .withSuccessHandler(function (data) {
+        if (!CURRENT_USER) return;
+        KAL_DATA = kalSiapkan(data);
+        if (!KAL_BULAN) {
+          const p = data.hariIni.split('-').map(Number);
+          KAL_BULAN = { y: p[0], m: p[1] - 1 };
+        }
+        renderKalender();
+        if (KAL_EDIT) renderKalEdit();
+      })
+      .withFailureHandler(function (err) {
+        document.getElementById('kalHariIni').innerHTML = '<div class="empty-state">Gagal memuat: ' + escHtmlQr(err.message) + '</div>';
+      })
+      .getKalenderPimpinan(CURRENT_USER.token);
+  }
+
+  function renderKalender() {
+    if (!KAL_DATA || !KAL_BULAN) return;
+    const list = KAL_DATA.pimpinan;
+    const hariIni = KAL_DATA.hariIni;
+    const h = hariIni.split('-').map(Number);
+    document.getElementById('kalTanggalHariIni').textContent =
+      ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date(h[0], h[1] - 1, h[2]).getDay()] +
+      ', ' + h[2] + ' ' + NAMA_BULAN_ID[h[1] - 1] + ' ' + h[0];
+
+    document.getElementById('kalHariIni').innerHTML = list.length ? list.map(function (p) {
+      const tl = p.tanggal.indexOf(hariIni) !== -1;
+      let info = '';
+      if (tl) {
+        const s = kalSampai(p.tanggal, hariIni).split('-').map(Number);
+        info = 's.d. ' + s[2] + ' ' + NAMA_BULAN_SINGKAT[s[1] - 1];
+      }
+      return '<div class="kp-p' + (tl ? ' tl' : '') + '"><span class="kp-av" style="background:' + p.warna + '">' + escHtmlQr(p.singkat) + '</span>' +
+        '<b>' + escHtmlQr(p.label) + '</b>' +
+        (tl ? '<span class="pill pill-perbaikan">✈️ Tugas Luar</span>' : '<span class="pill pill-info">Tidak ada TL</span>') +
+        '<small>' + info + '</small></div>';
+    }).join('') : '<div class="empty-state">Belum ada akun pimpinan yang aktif pada sheet MasterUser.</div>';
+
+    const btn = document.getElementById('btnKalIsi');
+    btn.style.display = kalBisaDiisi().length ? '' : 'none';
+    btn.textContent = CURRENT_USER.role === 'Admin TU' ? '➕ Isi Jadwal Tugas Luar' : '➕ Isi Jadwal Tugas Luar Saya';
+
+    document.getElementById('kalJudulBulan').textContent = kalJudulBulan(KAL_BULAN);
+    const awalan = kalIso(KAL_BULAN.y, KAL_BULAN.m, 1).slice(0, 8);
+    const hitung = function (p) { return p.tanggal.filter(function (t) { return t.indexOf(awalan) === 0; }).length; };
+    if (KAL_FILTER && !list.some(function (p) { return p.username === KAL_FILTER; })) KAL_FILTER = '';
+
+    const chip = function (nilai, label, n) {
+      return '<button type="button" class="chip-pimpinan' + (KAL_FILTER === nilai ? ' aktif' : '') + '" data-kal-filter="' + escHtmlQr(nilai) + '">' +
+        escHtmlQr(label) + ' <span class="chip-jumlah" title="Jumlah hari Tugas Luar bulan ini">' + n + '</span></button>';
+    };
+    document.getElementById('kalFilter').innerHTML =
+      chip('', 'Semua Pimpinan', list.reduce(function (a, p) { return a + hitung(p); }, 0)) +
+      list.map(function (p) { return chip(p.username, p.label, hitung(p)); }).join('');
+
+    let html = KAL_HARI.map(function (d) { return '<div class="kp-dow">' + d + '</div>'; }).join('');
+    for (let i = 0; i < kalSelAwal(KAL_BULAN); i++) html += '<div class="kp-day off"></div>';
+    for (let d = 1; d <= kalJumlahHari(KAL_BULAN); d++) {
+      const iso = kalIso(KAL_BULAN.y, KAL_BULAN.m, d);
+      const akhirPekan = (kalSelAwal(KAL_BULAN) + d - 1) % 7 > 4;
+      const isi = list.filter(function (p) {
+        return (!KAL_FILTER || p.username === KAL_FILTER) && p.tanggal.indexOf(iso) !== -1;
+      }).map(function (p) {
+        return '<span class="kp-ev" style="background:' + p.warna + '" title="' + escHtmlQr(p.label) + ' - Tugas Luar">' +
+          '<span class="kp-panjang">' + escHtmlQr(p.label) + '</span><span class="kp-pendek">' + escHtmlQr(p.singkat) + '</span></span>';
+      }).join('');
+      html += '<div class="kp-day' + (akhirPekan ? ' we' : '') + (iso === hariIni ? ' now' : '') + '"><div class="n">' + d + '</div>' + isi + '</div>';
+    }
+    document.getElementById('kalGrid').innerHTML = html;
+  }
+
+  /* ---------- Pop up centang tanggal ---------- */
+  function bukaKalEdit() {
+    const boleh = kalBisaDiisi();
+    if (!boleh.length) return;
+    const dipilih = boleh.filter(function (p) { return p.username === KAL_FILTER; })[0] || boleh[0];
+    KAL_EDIT = { username: dipilih.username, y: KAL_BULAN.y, m: KAL_BULAN.m, ubah: {}, menyimpan: false };
+
+    const sel = document.getElementById('kalPilihPimpinan');
+    sel.innerHTML = boleh.map(function (p) {
+      return '<option value="' + escHtmlQr(p.username) + '">' + escHtmlQr(p.label) + '</option>';
+    }).join('');
+    sel.value = dipilih.username;
+    const admin = CURRENT_USER.role === 'Admin TU';
+    document.getElementById('kalPilihWrap').style.display = admin ? '' : 'none';
+    document.getElementById('kalModalNama').textContent = admin ? '' : dipilih.nama + ' · ';
+    renderKalEdit();
+    document.getElementById('kalModalOverlay').classList.add('show');
+  }
+
+  function renderKalEdit() {
+    const p = KAL_DATA && KAL_DATA.pimpinan.filter(function (x) { return x.username === KAL_EDIT.username; })[0];
+    if (!p) return;
+    document.getElementById('kalModalBulan').textContent = kalJudulBulan(KAL_EDIT);
+    let html = KAL_HARI.map(function (d) { return '<span class="h">' + d + '</span>'; }).join('');
+    for (let i = 0; i < kalSelAwal(KAL_EDIT); i++) html += '<span class="h"></span>';
+    for (let d = 1; d <= kalJumlahHari(KAL_EDIT); d++) {
+      const iso = kalIso(KAL_EDIT.y, KAL_EDIT.m, d);
+      const tersimpan = p.tanggal.indexOf(iso) !== -1;
+      const pilih = iso in KAL_EDIT.ubah ? KAL_EDIT.ubah[iso] : tersimpan;
+      const kelas = pilih ? (tersimpan ? 'ada' : 'on') : (tersimpan ? 'lepas' : '');
+      html += '<button type="button" class="' + kelas + '" aria-pressed="' + pilih + '" data-kal-tgl="' + iso + '">' + d + '</button>';
+    }
+    document.getElementById('kalPick').innerHTML = html;
+
+    const n = Object.keys(kalPerubahan()).length;
+    const btn = document.getElementById('btnKalSimpan');
+    btn.disabled = !n || KAL_EDIT.menyimpan;
+    btn.innerHTML = KAL_EDIT.menyimpan ? '<span class="spinner"></span> Menyimpan...' : '💾 Simpan Jadwal' + (n ? ' (' + n + ' perubahan)' : '');
+  }
+
+  // Hanya centang yang berbeda dari data tersimpan
+  function kalPerubahan() {
+    const p = KAL_DATA.pimpinan.filter(function (x) { return x.username === KAL_EDIT.username; })[0];
+    const hasil = {};
+    Object.keys(KAL_EDIT.ubah).forEach(function (t) {
+      if (p && KAL_EDIT.ubah[t] !== (p.tanggal.indexOf(t) !== -1)) hasil[t] = KAL_EDIT.ubah[t];
+    });
+    return hasil;
+  }
+
+  function bolehBuangPerubahan() {
+    return !Object.keys(kalPerubahan()).length || window.confirm('Perubahan belum disimpan. Buang perubahan?');
+  }
+
+  function tutupKalEdit() {
+    if (KAL_EDIT && (KAL_EDIT.menyimpan || !bolehBuangPerubahan())) return;
+    KAL_EDIT = null;
+    document.getElementById('kalModalOverlay').classList.remove('show');
+  }
+
+  function simpanKalEdit() {
+    const sesi = KAL_EDIT;
+    const ubah = kalPerubahan();
+    const tambah = Object.keys(ubah).filter(function (t) { return ubah[t]; });
+    const hapus = Object.keys(ubah).filter(function (t) { return !ubah[t]; });
+    if (!tambah.length && !hapus.length) return;
+    sesi.menyimpan = true;
+    renderKalEdit();
+
+    google.script.run
+      .withSuccessHandler(function () {
+        showToast('Jadwal Tugas Luar disimpan.', 'success');
+        if (KAL_EDIT !== sesi) return;
+        const p = KAL_DATA.pimpinan.filter(function (x) { return x.username === sesi.username; })[0];
+        if (p) p.tanggal = p.tanggal.filter(function (t) { return hapus.indexOf(t) === -1; }).concat(tambah).sort();
+        KAL_EDIT = null;
+        document.getElementById('kalModalOverlay').classList.remove('show');
+        renderKalender();
+        loadKalender();
+      })
+      .withFailureHandler(function (err) {
+        showToast('Gagal menyimpan: ' + err.message, 'error');
+        if (KAL_EDIT !== sesi) return;
+        sesi.menyimpan = false;
+        renderKalEdit();
+      })
+      .simpanTugasLuar(CURRENT_USER.token, sesi.username, tambah, hapus);
+  }
+
+  document.addEventListener('click', function (e) {
+    const t = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.id === 'btnKalSebelum' || t.id === 'btnKalSesudah') {
+      if (!KAL_BULAN) return;
+      KAL_BULAN = kalGeser(KAL_BULAN, t.id === 'btnKalSebelum' ? -1 : 1);
+      renderKalender();
+    } else if (t.id === 'btnKalHariIni') {
+      KAL_BULAN = null;
+      loadKalender();
+    } else if (t.hasAttribute('data-kal-filter')) {
+      KAL_FILTER = t.getAttribute('data-kal-filter');
+      renderKalender();
+    } else if (t.id === 'btnKalIsi') {
+      bukaKalEdit();
+    } else if (!KAL_EDIT) {
+      return;
+    } else if (t.id === 'btnKalTutup') {
+      tutupKalEdit();
+    } else if (t.id === 'btnKalSimpan') {
+      simpanKalEdit();
+    } else if (KAL_EDIT.menyimpan) {
+      return;
+    } else if (t.id === 'btnKalEditSebelum' || t.id === 'btnKalEditSesudah') {
+      Object.assign(KAL_EDIT, kalGeser(KAL_EDIT, t.id === 'btnKalEditSebelum' ? -1 : 1));
+      renderKalEdit();
+    } else if (t.hasAttribute('data-kal-tgl')) {
+      KAL_EDIT.ubah[t.getAttribute('data-kal-tgl')] = t.getAttribute('aria-pressed') !== 'true';
+      renderKalEdit();
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'kalPilihPimpinan' || !KAL_EDIT) return;
+    if (KAL_EDIT.menyimpan || !bolehBuangPerubahan()) { e.target.value = KAL_EDIT.username; return; }
+    KAL_EDIT.username = e.target.value;
+    KAL_EDIT.ubah = {};
+    renderKalEdit();
+  });
