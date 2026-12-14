@@ -1708,9 +1708,9 @@ body{ min-height:100vh; min-height:100dvh; }
 .kp-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
 .kp-head + .kp-today{ margin-top:12px; }
 .kp-ket{ font-size:11.5px; line-height:1.5; color:var(--muted); margin-bottom:12px; }
-.kp-today{ display:grid; grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:10px; }
+.kp-today{ display:grid; grid-template-columns:repeat(9, minmax(0, 1fr)); gap:8px; align-items:stretch; }
 .kp-today .empty-state{ grid-column:1 / -1; }
-.kp-p{ border-radius:18px; padding:12px 8px; text-align:center; background:rgba(255,255,255,.55); border:2px solid #fff; }
+.kp-p{ border-radius:18px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; text-align:center; background:rgba(255,255,255,.55); border:2px solid #fff; }
 .kp-p.tl{ background:rgba(253,236,205,.92); border-color:#c8922f; }
 .kp-av{ display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:50%; color:#fff; font-weight:800; font-size:12.5px; }
 .kp-p b{ display:block; font-size:12.5px; margin:7px 0 5px; color:var(--navy-dark); }
@@ -1737,7 +1737,9 @@ body{ min-height:100vh; min-height:100dvh; }
 .kp-pick button.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
 .kp-pick button.lepas{ border:2px dashed var(--red); color:var(--red); }
 @media (max-width:640px){
-  .kp-today{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .kp-today{ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
+  .kp-av{ width:34px; height:34px; font-size:11px; }
+  .kp-p b.kp-nm{ min-height:2.9em; }
   .kp-cal{ gap:3px; }
   .kp-day{ min-height:56px; padding:2px; }
   .kp-ev{ font-size:9px; padding:1px 0; text-align:center; }
@@ -1746,3 +1748,8 @@ body{ min-height:100vh; min-height:100dvh; }
   .kp-head .kp-nav{ width:100%; justify-content:space-between; gap:6px; }
   .kp-nav strong{ min-width:0; font-size:14px; }
 }
+
+.kp-p b.kp-nm{ display:flex; flex-direction:column; justify-content:flex-start; align-items:center; min-height:3.9em; line-height:1.25; margin:8px 0 6px; }
+.kp-nm em{ font-style:normal; font-weight:600; font-size:11px; color:var(--muted); }
+.kp-p .pill{ font-size:10px; padding:3px 6px; white-space:nowrap; }
+.kp-p small{ font-size:10.5px; }

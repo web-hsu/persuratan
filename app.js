@@ -2905,9 +2905,14 @@ console.info('[SPARTA] app.js versi 20261210 termuat');
     data.pimpinan.forEach(function (p, i) {
       urut[p.role] = (urut[p.role] || 0) + 1;
       const kembar = jumlah[p.role] > 1; // mis. beberapa Asisten -> tampilkan nama akun
-      p.label = kembar ? p.nama : p.role;
+      // Jabatan yang sama punya beberapa akun -> tampilkan nama akun yang diringkas
+      // ("Asisten I Setda" -> "Asisten I", "Staf Ahli Bidang Hukum" -> "Staf Ahli Hukum")
+      p.label = kembar ? p.nama.replace(/\s+(Setda|Bupati)$/i, '').replace(/\bBidang\s+/i, '').trim() : p.role;
       p.singkat = (KAL_SINGKATAN[p.role] || p.role.slice(0, 2).toUpperCase());
-      if (kembar) p.singkat = p.singkat.charAt(0) + urut[p.role];
+      if (kembar) {
+        const bidang = p.label.replace(/^Staf Ahli\s*/i, '');
+        p.singkat = (p.role === 'Staf Ahli' && bidang) ? 'SA' + bidang.charAt(0).toUpperCase() : p.singkat.charAt(0) + urut[p.role];
+      }
       p.warna = KAL_WARNA[i % KAL_WARNA.length];
     });
     return data;
@@ -2950,17 +2955,22 @@ console.info('[SPARTA] app.js versi 20261210 termuat');
       ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date(h[0], h[1] - 1, h[2]).getDay()] +
       ', ' + h[2] + ' ' + NAMA_BULAN_ID[h[1] - 1] + ' ' + h[0];
 
+    // Satu papan per pimpinan (nama jabatan di atas, bidang/nomor di bawahnya)
+    const infoTL = function (p) {
+      if (p.tanggal.indexOf(hariIni) === -1) return null;
+      const s = kalSampai(p.tanggal, hariIni).split('-').map(Number);
+      return 's.d. ' + s[2] + ' ' + NAMA_BULAN_SINGKAT[s[1] - 1];
+    };
+    const namaPapan = function (p) {
+      const m = p.label.match(/^(Asisten|Staf Ahli)\s+(.+)$/i);
+      return m ? escHtmlQr(m[1]) + '<em>' + escHtmlQr(m[2]) + '</em>' : escHtmlQr(p.label) + '<em>&nbsp;</em>';
+    };
     document.getElementById('kalHariIni').innerHTML = list.length ? list.map(function (p) {
-      const tl = p.tanggal.indexOf(hariIni) !== -1;
-      let info = '';
-      if (tl) {
-        const s = kalSampai(p.tanggal, hariIni).split('-').map(Number);
-        info = 's.d. ' + s[2] + ' ' + NAMA_BULAN_SINGKAT[s[1] - 1];
-      }
-      return '<div class="kp-p' + (tl ? ' tl' : '') + '"><span class="kp-av" style="background:' + p.warna + '">' + escHtmlQr(p.singkat) + '</span>' +
-        '<b>' + escHtmlQr(p.label) + '</b>' +
-        (tl ? '<span class="pill pill-perbaikan">✈️ Tugas Luar</span>' : '<span class="pill pill-info">Tidak ada TL</span>') +
-        '<small>' + info + '</small></div>';
+      const info = infoTL(p);
+      return '<div class="kp-p' + (info ? ' tl' : '') + '"><span class="kp-av" style="background:' + p.warna + '">' + escHtmlQr(p.singkat) + '</span>' +
+        '<b class="kp-nm">' + namaPapan(p) + '</b>' +
+        (info ? '<span class="pill pill-perbaikan">✈️ Tugas Luar</span>' : '<span class="pill pill-info">Tidak ada TL</span>') +
+        '<small>' + (info || '') + '</small></div>';
     }).join('') : '<div class="empty-state">Belum ada akun pimpinan yang aktif pada sheet MasterUser.</div>';
 
     const btn = document.getElementById('btnKalIsi');
