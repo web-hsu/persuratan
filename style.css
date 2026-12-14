@@ -1753,3 +1753,22 @@ body{ min-height:100vh; min-height:100dvh; }
 .kp-nm em{ font-style:normal; font-weight:600; font-size:11px; color:var(--muted); }
 .kp-p .pill{ font-size:10px; padding:3px 6px; white-space:nowrap; }
 .kp-p small{ font-size:10.5px; }
+
+/* Papan atas dibuat ringkas supaya kalender langsung terlihat tanpa scroll */
+#page-kalender .card{ padding:12px 18px; margin-bottom:12px; }
+#page-kalender .kp-head h2{ margin:0 0 2px; font-size:17px; }
+#page-kalender .kp-head .desc{ margin:0; font-size:12.5px; }
+#page-kalender .kp-head + .kp-today{ margin-top:8px; }
+#page-kalender .kp-head .btn{ padding:7px 14px; font-size:13px; }
+.kp-today{ gap:6px; }
+.kp-p{ border-radius:14px; padding:7px 3px 7px; border-width:1.5px; }
+.kp-av{ width:28px; height:28px; font-size:10.5px; }
+.kp-p b.kp-nm{ min-height:2.5em; margin:4px 0 5px; font-size:12px; line-height:1.2; justify-content:center; }
+.kp-p b.kp-nm em{ font-size:10px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.kp-p .pill{ font-size:9.5px; padding:2px 6px; }
+@media (max-width:640px){
+  .kp-today{ gap:5px; }
+  .kp-av{ width:26px; height:26px; font-size:10px; }
+  .kp-p b.kp-nm{ min-height:2.5em; }
+  .kp-p b.kp-nm em{ white-space:normal; }
+}

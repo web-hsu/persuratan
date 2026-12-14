@@ -2969,8 +2969,8 @@ console.info('[SPARTA] app.js versi 20261210 termuat');
       const info = infoTL(p);
       return '<div class="kp-p' + (info ? ' tl' : '') + '"><span class="kp-av" style="background:' + p.warna + '">' + escHtmlQr(p.singkat) + '</span>' +
         '<b class="kp-nm">' + namaPapan(p) + '</b>' +
-        (info ? '<span class="pill pill-perbaikan">✈️ Tugas Luar</span>' : '<span class="pill pill-info">Tidak ada TL</span>') +
-        '<small>' + (info || '') + '</small></div>';
+        (info ? '<span class="pill pill-perbaikan" title="Tugas Luar ' + info + '">✈️ ' + info + '</span>' : '<span class="pill pill-info">Tidak ada TL</span>') +
+        '</div>';
     }).join('') : '<div class="empty-state">Belum ada akun pimpinan yang aktif pada sheet MasterUser.</div>';
 
     const btn = document.getElementById('btnKalIsi');
