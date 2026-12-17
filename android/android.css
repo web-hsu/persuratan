@@ -365,3 +365,7 @@ body.android-app #statsGrid .progress-stat-box .tahap-meta{ display:none; }
   box-shadow:0 3px 8px rgba(2,8,28,.28), 0 0 10px rgba(var(--ic),.28), inset 0 1px 0 rgba(255,255,255,.45);
 }
 .bn-item[data-page]:not(.aktif) .bn-teks{ color:rgba(255,255,255,.88); }
+
+/* Kotak centang "Simpan user & password" pada layar login */
+.al-card .al-ingat{ display:flex; align-items:center; gap:9px; margin:-2px 0 16px; font-size:13.5px; font-weight:600; cursor:pointer; }
+.al-card .al-ingat input{ flex:none; width:20px; height:20px; min-height:0; margin:0; padding:0; accent-color:#1d3f8f; }

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+Pro:wght@600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v=20261217">
-  <link rel="stylesheet" href="android.css?v=14">
+  <link rel="stylesheet" href="android.css?v=15">
   <script>
     (function(){var o=window.matchMedia;window.matchMedia=function(q){
       if(/prefers-reduced-motion/.test(q)) return {matches:true,media:q,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){}};
@@ -50,6 +50,8 @@
           <input type="password" id="loginPassword" placeholder="Password Anda" required autocomplete="current-password">
           <button type="button" id="btnLihatPassword" aria-label="Tampilkan password">👁</button>
         </div>
+
+        <label class="al-ingat"><input type="checkbox" id="chkIngatLogin" checked> Simpan user &amp; password di perangkat ini</label>
 
         <div class="warn-box" id="loginErrorBox" style="display:none;margin:0 0 14px;"></div>
 
@@ -1072,6 +1074,6 @@
     })();
   </script>
   <nav class="bottom-nav" id="bottomNav" style="display:none;"></nav>
-  <script src="android.js?v=6"></script>
+  <script src="android.js?v=7"></script>
 </body>
 </html>

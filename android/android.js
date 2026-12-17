@@ -14,6 +14,57 @@
     });
   }
 
+
+  /* ---- Simpan user & password di perangkat ini (localStorage WebView) ---- */
+  (function () {
+    var KUNCI = 'sparta_android_login';
+    var inpUser = document.getElementById('loginUsername');
+    var chk = document.getElementById('chkIngatLogin');
+    var form = document.getElementById('formLogin');
+    var app = document.getElementById('appPage');
+    if (!inpUser || !inpPass || !chk || !form || !app) return;
+
+    function kode(t) { try { return btoa(unescape(encodeURIComponent(t))); } catch (e) { return ''; } }
+    function baca(t) { try { return decodeURIComponent(escape(atob(t))); } catch (e) { return ''; } }
+    function simpanan() {
+      try {
+        var d = JSON.parse(localStorage.getItem(KUNCI) || 'null');
+        return d && d.u ? { u: baca(d.u), p: baca(d.p || '') } : null;
+      } catch (e) { return null; }
+    }
+    function isiForm() {
+      var d = simpanan();
+      inpUser.value = d ? d.u : '';
+      inpPass.value = d ? d.p : '';
+      chk.checked = true;
+      if (!d) { try { if (localStorage.getItem(KUNCI + '_off') === '1') chk.checked = false; } catch (e) { /* abaikan */ } }
+    }
+
+    var menunggu = null; // isian yang baru dikirim; baru disimpan setelah login BERHASIL
+    form.addEventListener('submit', function () {
+      menunggu = { u: inpUser.value.trim(), p: inpPass.value, ingat: chk.checked };
+    }, true);
+
+    new MutationObserver(function () {
+      var login = app.style.display !== 'none';
+      try {
+        if (login && menunggu) {
+          if (menunggu.ingat && menunggu.u) {
+            localStorage.setItem(KUNCI, JSON.stringify({ u: kode(menunggu.u), p: kode(menunggu.p) }));
+            localStorage.removeItem(KUNCI + '_off');
+          } else {
+            localStorage.removeItem(KUNCI);
+            localStorage.setItem(KUNCI + '_off', '1');
+          }
+          menunggu = null;
+        }
+      } catch (e) { /* abaikan */ }
+      if (!login) isiForm(); // setelah Keluar: isian terisi lagi
+    }).observe(app, { attributes: true, attributeFilter: ['style'] });
+
+    isiForm();
+  })();
+
   var navAsli = document.getElementById('navTabs');
   var bar = document.getElementById('bottomNav');
   var appPage = document.getElementById('appPage');
