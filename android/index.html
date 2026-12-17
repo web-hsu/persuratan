@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+Pro:wght@600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=20261128">
-  <link rel="stylesheet" href="android.css?v=9">
+  <link rel="stylesheet" href="../style.css?v=20261217">
+  <link rel="stylesheet" href="android.css?v=10">
   <script>
     (function(){var o=window.matchMedia;window.matchMedia=function(q){
       if(/prefers-reduced-motion/.test(q)) return {matches:true,media:q,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){}};
@@ -230,6 +230,31 @@
   </div>
 
   <!-- =========================================================
+       MODAL ISI JADWAL TUGAS LUAR (pimpinan / Admin TU)
+  ========================================================== -->
+  <div class="login-modal-overlay" id="kalModalOverlay">
+    <div class="login-modal kp-modal">
+      <div class="login-modal-header">
+        <h2>✈️ Jadwal Tugas Luar</h2>
+        <button type="button" class="modal-close" id="btnKalTutup" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="desc"><span id="kalModalNama"></span>Centang tanggal Tugas Luar (boleh lebih dari satu).</div>
+      <div class="field-block" id="kalPilihWrap">
+        <label for="kalPilihPimpinan">Isi atas nama</label>
+        <select id="kalPilihPimpinan"></select>
+      </div>
+      <div class="kp-nav kp-nav-modal">
+        <button type="button" class="btn btn-outline btn-sm" id="btnKalEditSebelum" aria-label="Bulan sebelumnya">‹</button>
+        <strong id="kalModalBulan"></strong>
+        <button type="button" class="btn btn-outline btn-sm" id="btnKalEditSesudah" aria-label="Bulan berikutnya">›</button>
+      </div>
+      <div class="kp-pick" id="kalPick"></div>
+      <div class="kp-ket">Kuning = sudah tersimpan · Biru = baru dicentang · Garis putus = akan dihapus. Klik tanggal kuning untuk membatalkannya.</div>
+      <button type="button" class="btn btn-primary btn-block" id="btnKalSimpan">💾 Simpan Jadwal</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
        APLIKASI UTAMA (setelah login berhasil)
   ========================================================== -->
   <div id="appPage" style="display:none;">
@@ -303,6 +328,31 @@
             <div class="desc">Tahap mana yang saat ini paling banyak menumpuk.</div>
             <div class="chart-box" id="chartTahapMenunggu"><div class="empty-state">Memuat data...</div></div>
           </div>
+        </div>
+      </div>
+
+      <!-- ============== KALENDER PIMPINAN (Tugas Luar) ============== -->
+      <div class="page" id="page-kalender">
+        <div class="card">
+          <div class="kp-head">
+            <div><h2>Pimpinan Tugas Luar Hari Ini</h2><div class="desc" id="kalTanggalHariIni"></div></div>
+            <button type="button" class="btn btn-gold" id="btnKalIsi" style="display:none;">➕ Isi Jadwal Tugas Luar</button>
+          </div>
+          <div class="kp-today" id="kalHariIni"></div>
+        </div>
+
+        <div class="card">
+          <div class="kp-head">
+            <h2>Kalender Pimpinan</h2>
+            <div class="kp-nav">
+              <button type="button" class="btn btn-outline btn-sm" id="btnKalSebelum" aria-label="Bulan sebelumnya">‹</button>
+              <strong id="kalJudulBulan"></strong>
+              <button type="button" class="btn btn-outline btn-sm" id="btnKalSesudah" aria-label="Bulan berikutnya">›</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnKalHariIni">Hari Ini</button>
+            </div>
+          </div>
+          <div class="chip-pimpinan-bar" id="kalFilter" style="margin:8px 0 12px;"></div>
+          <div class="kp-cal" id="kalGrid"></div>
         </div>
       </div>
 
@@ -799,9 +849,9 @@
   </div>
 
   <script src="../config.js"></script>
-  <script src="../gas-api.js?v=20261007"></script>
+  <script src="../gas-api.js?v=20261217"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="../app.js?v=20261124"></script>
+  <script src="../app.js?v=20261217"></script>
   <script>
     // Tracking langsung dari tautan WhatsApp: ?noreg=001%2FSM%2F2026
     (function () {
@@ -1022,6 +1072,6 @@
     })();
   </script>
   <nav class="bottom-nav" id="bottomNav" style="display:none;"></nav>
-  <script src="android.js?v=5"></script>
+  <script src="android.js?v=6"></script>
 </body>
 </html>

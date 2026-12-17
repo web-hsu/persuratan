@@ -281,3 +281,33 @@ body.android-app #statsGrid .progress-stat-box .tahap-meta{ display:none; }
 .bn-ikon svg{ width:20px; height:20px; }
 .bn-teks{ font-size:9.5px; }
 .bottom-nav{ padding:0 3px; }
+
+
+/* ============================================================
+   KALENDER PIMPINAN (Android) - selalu memakai tata letak ponsel,
+   termasuk saat dibuka di layar lebar (komputer)
+   ============================================================ */
+.android-app #page-kalender .card{ padding:12px 14px; margin-bottom:10px; border-radius:18px; }
+.android-app .kp-head{ gap:8px; }
+.android-app #page-kalender .kp-head > .btn{ width:100%; justify-content:center; }
+.android-app .kp-head .kp-nav{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.android-app .kp-nav .btn{ flex:0 0 auto; width:auto; min-height:40px; padding:0 14px; }
+.android-app .kp-nav .btn[aria-label]{ width:44px; padding:0; }
+.android-app .kp-nav strong{ flex:1; min-width:0; font-size:14px; white-space:nowrap; text-align:center; }
+
+/* papan "Tugas Luar Hari Ini": 3 kolom x 3 baris */
+.android-app .kp-today{ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; }
+.android-app .kp-av{ width:26px; height:26px; font-size:10px; }
+.android-app .kp-p b.kp-nm{ min-height:2.5em; }
+.android-app .kp-p b.kp-nm em{ white-space:normal; }
+
+/* kalender: label pendek (inisial) pada tiap hari */
+.android-app .kp-cal{ gap:3px; }
+.android-app .kp-day{ min-height:56px; padding:2px; }
+.android-app .kp-ev{ font-size:9px; padding:1px 0; text-align:center; }
+.android-app .kp-ev .kp-panjang{ display:none; }
+.android-app .kp-ev .kp-pendek{ display:block; }
+
+/* pop up isi jadwal */
+.android-app .kp-modal{ max-width:min(440px, 94vw); }
+.android-app .kp-pick button{ height:42px; }

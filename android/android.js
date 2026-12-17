@@ -28,13 +28,15 @@
     registrasi:   svg('<path d="M14 3.5H7.5A2 2 0 0 0 5.5 5.5v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="M12 11.5v5M9.5 14h5"/>'),
     semuasurat:   svg('<path d="M3.5 13.5l2.4-7.2A2 2 0 0 1 7.8 5h8.4a2 2 0 0 1 1.9 1.3l2.4 7.2"/><path d="M3.5 13.5V17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3.5h-5l-1.2 2h-5.6l-1.2-2z"/>'),
     suratselesai: svg('<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.4l2.7 2.7 4.8-5.2"/>'),
+    kalender:     svg('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2.2 2.2 4.3-4.4"/>'),
     disposisi:    svg('<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.5h6v1"/><path d="M9 12.5l2 2 4-4.2"/>'),
     keluar:       svg('<path d="M9.5 20.5h-4a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4"/><path d="M15.5 16.5L20 12l-4.5-4.5"/><path d="M20 12H9.5"/>')
   };
 
-  /* ---- Menu bawah: Dashboard, Registrasi, Surat Masuk, Selesai, Keluar ---- */
+  /* ---- Menu bawah: Dashboard, Kalender, Registrasi, Surat Masuk, Proses, Selesai, Keluar ---- */
   var URUTAN = [
     { p: 'dashboard',    teks: 'Dashboard' },
+    { p: 'kalender',     teks: 'Kalender' },
     { p: 'registrasi',   teks: 'Registrasi' },
     { p: 'semuasurat',   teks: 'Surat Masuk' },
     { p: 'disposisi',    teks: 'Proses' },
