@@ -314,17 +314,54 @@ body.android-app #statsGrid .progress-stat-box .tahap-meta{ display:none; }
 
 
 /* ============================================================
-   LANDSCAPE (ponsel dimiringkan): kolom dilebarkan, papan Kalender 9 sebaris
+   LAYAR LEBAR (tablet, ponsel dimiringkan, atau dibuka di komputer):
+   kolom dilebarkan mengikuti layar, papan Kalender 9 sebaris
    ============================================================ */
-@media (orientation:landscape) and (max-height:600px){
-  :root{ --and-lebar-maks:820px; }
-  .android-login{ justify-content:flex-start; padding-top:max(16px, env(safe-area-inset-top)); }
-  .android-app .kp-today{ grid-template-columns:repeat(9, minmax(0, 1fr)); gap:5px; }
-  .android-app .kp-day{ min-height:62px; }
+@media (min-width:700px){
+  :root{ --and-lebar-maks:1180px; }
+  .android-login{ max-width:480px; }
+  .bottom-nav{ left:50%; transform:translateX(-50%); width:min(600px, calc(100vw - 20px)); }
+  .android-app .container{ padding-left:20px; padding-right:20px; }
+  .android-app .card{ padding:18px 20px; }
+
+  /* Dashboard: grafik berjajar 3 kolom */
+  .android-app .chart-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; align-items:start; }
+  .android-app #statsGrid:not(.stats-grid-role){ grid-template-columns:repeat(6, minmax(0,1fr)); }
+
+  /* Kalender Pimpinan */
+  .android-app #page-kalender .kp-head > .btn{ width:auto; }
+  .android-app .kp-head .kp-nav{ width:auto; justify-content:flex-end; }
+  .android-app .kp-nav strong{ flex:0 1 auto; min-width:150px; }
+  .android-app .kp-today{ grid-template-columns:repeat(9, minmax(0, 1fr)); gap:8px; }
+  .android-app .kp-cal{ gap:5px; }
+  .android-app .kp-day{ min-height:84px; padding:4px 5px; }
+  .android-app .kp-ev{ font-size:10.5px; padding:2px 6px; text-align:left; }
   .android-app .kp-ev .kp-panjang{ display:block; }
   .android-app .kp-ev .kp-pendek{ display:none; }
-  .android-app .kp-ev{ text-align:left; padding:1px 5px; }
+}
+/* layar lebar sekaligus pendek (ponsel landscape) */
+@media (min-width:700px) and (max-height:600px){
+  .android-login{ justify-content:flex-start; padding-top:max(16px, env(safe-area-inset-top)); }
+  .android-app .kp-day{ min-height:62px; }
   .android-app .kp-modal{ max-height:94vh; }
   .android-app .kp-pick button{ height:34px; }
-  .android-app #statsGrid:not(.stats-grid-role){ grid-template-columns:repeat(5, minmax(0,1fr)); }
 }
+
+
+/* ============================================================
+   IKON MENU BAWAH: setiap menu punya warna sendiri
+   (menu yang sedang aktif tetap berwarna emas)
+   ============================================================ */
+.bn-item[data-page="dashboard"]    { --ic:90,170,255; }   /* biru   */
+.bn-item[data-page="kalender"]     { --ic:40,215,200; }   /* tosca  */
+.bn-item[data-page="registrasi"]   { --ic:90,225,125; }   /* hijau  */
+.bn-item[data-page="semuasurat"]   { --ic:255,170,60; }   /* jingga */
+.bn-item[data-page="disposisi"]    { --ic:190,135,255; }  /* ungu   */
+.bn-item[data-page="suratselesai"] { --ic:255,120,175; }  /* merah muda */
+.bn-item[data-page]:not(.aktif) .bn-ikon{
+  color:rgb(var(--ic));
+  background:linear-gradient(150deg, rgba(var(--ic),.40), rgba(var(--ic),.12));
+  border-color:rgba(var(--ic),.65);
+  box-shadow:0 3px 8px rgba(2,8,28,.28), 0 0 10px rgba(var(--ic),.28), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.bn-item[data-page]:not(.aktif) .bn-teks{ color:rgba(255,255,255,.88); }
